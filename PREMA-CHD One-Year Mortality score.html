@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Score de risque de décès néonatal</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:         #f7f9fc;
+    --surface:    #ffffff;
+    --border:     #dde4ee;
+    --navy:       #1a2f4e;
+    --blue:       #2563a8;
+    --blue-light: #dbeafe;
+    --slate:      #4b6080;
+    --muted:      #8496b0;
+    --positive:   #1e40af;
+    --pos-bg:     #dbeafe;
+    --amber:      #92400e;
+    --amb-bg:     #fef3c7;
+    --red:        #991b1b;
+    --red-bg:     #fee2e2;
+  }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: var(--bg);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+
+
+  /* ── Header ── */
+  .header {
+    background: var(--navy);
+    color: #fff;
+    padding: 20px 32px 16px;
+    border-bottom: 4px solid var(--blue);
+  }
+  .header-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #93b4d4;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+    line-height: 1.3;
+  }
+  .header p {
+    margin-top: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: #93b4d4;
+  }
+
+
+
+  /* ── Equation bar ── */
+  .eq-bar {
+    background: #eef3fb;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 32px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--slate);
+    letter-spacing: .02em;
+  }
+
+
+
+  /* ── Main grid ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    padding: 24px 28px;
+    max-width: 960px;
+    margin: 0;
+    align-items: stretch;
+  }
+  @media (max-width: 680px) {
+    .main { grid-template-columns: 1fr; }
+    .header, .eq-bar { padding-left: 16px; padding-right: 16px; }
+  }
+
+
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 22px 24px;
+    box-shadow: 0 2px 12px rgba(26,47,78,.07);
+  }
+  .card-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+
+
+
+  /* ── Sliders ── */
+  .slider-wrap { margin-bottom: 18px; }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .slider-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .slider-value {
+    background: var(--blue-light);
+    color: var(--blue);
+    border-radius: 6px;
+    padding: 2px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .slider-minmax {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+
+
+
+  /* ── Binary toggles ── */
+  .toggle-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: 1.5px solid var(--border);
+    background: #f8fafc;
+    transition: all .2s;
+  }
+  .toggle-card.active {
+    background: #fff5f5;
+    border-color: #fca5a5;
+  }
+  .toggle-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+ .toggle-legend {
+   font-family: 'DM Sans', sans-serif;
+   font-size: 0.65rem; 
+   color: var(--slate);       
+   font-weight: 400;
+   line-height: 1.3;
+   margin-top: 2px;
+ }
+  .yesno {
+    display: flex;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    width: fit-content;
+  }
+  .yesno button {
+    padding: 6px 22px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 12.5px;
+    background: #f8fafc;
+    color: var(--muted);
+    transition: all .2s;
+  }
+  .yesno button.active-no  { background: var(--blue); color: #fff; }
+  .yesno button.active-yes { background: #dc2626;     color: #fff; }
+
+
+
+  /* ── Right column ── */
+  .right-col { display: flex; flex-direction: column; gap: 18px; }
+
+
+
+  /* Result card */
+  .result-card {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 22px 24px;
+    text-align: center;
+    border: 1.5px solid #dde4ee33;
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .result-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+
+
+  /* Gauge */
+  #gauge { width: 100%; max-width: 260px; display: block; margin: 0 auto; }
+
+  .prob-display {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    margin: 4px 0 6px;
+    transition: color .3s;
+  }
+  .prob-display sup { font-size: 1.4rem; }
+
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 20px;
+    padding: 5px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: all .3s;
+  }
+
+  .lp-row {
+    margin-top: 14px;
+    background: #f0f4fa;
+    border-radius: 7px;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .lp-row span:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .lp-row span:last-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .risk-zones {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10.5px;
+  }
+  .risk-zone {
+    border-radius: 6px;
+    padding: 5px 4px;
+    text-align: center;
+    font-weight: 600;
+    border: 2px solid transparent;
+    transition: border-color .2s;
+  }
+  .risk-zone .zone-name { font-weight: 800; }
+  .risk-zone .zone-range { opacity: .8; }
+
+
+
+
+  /* Contrib bars */
+  .contrib-row { margin-bottom: 10px; }
+  .contrib-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11.5px;
+    margin-bottom: 3px;
+    color: var(--slate);
+  }
+  .contrib-name { font-weight: 600; }
+  .contrib-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+  }
+  .contrib-track {
+    background: #e9eef6;
+    border-radius: 4px;
+    height: 8px;
+  }
+  .contrib-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width .45s ease;
+  }
+
+  .sigma-row {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sigma-row span:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .sigma-row span:last-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  /* Footer note */
+  .footer-note {
+    max-width: 960px;
+    margin: 0;
+    padding: 0 28px;
+  }
+  .footer-note div {
+    background: #eef3fb;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 12px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10.5px;
+    color: var(--slate);
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+
+
+
+
+<!-- Header -->
+<div class="header">
+  <div class="header-eyebrow">This tool is intended solely for clinical research for exploratory purposes. It is not a substitute for medical judgement.</div>
+  <h1>PREMA-CHD One-Year Mortality score : 1-year mortality score in preterm infants with congenital heart disease</h1>
+</div>
+
+
+
+<!-- Main grid -->
+<div class="main">
+
+
+  <!-- LEFT: inputs -->
+  <div>
+    <div class="card">
+      <div class="card-title">📋 Clinical parameters</div>
+
+
+      <!-- Gestational age -->
+      <div class="slider-wrap">
+        <div class="slider-header">
+          <span class="slider-label">Gestational age</span>
+          <span class="slider-value" id="val-terme">30 weeks</span>
+        </div>
+        <input type="range" id="sl-terme" min="24" max="36" value="30" step="1" oninput="update()">
+        <div class="slider-minmax"><span>24 weeks</span><span>36 weeks</span></div>
+      </div>
+
+
+      <!-- APGAR -->
+      <div class="slider-wrap">
+        <div class="slider-header">
+          <span class="slider-label">APGAR score at 5 min</span>
+          <span class="slider-value" id="val-apgar">6</span>
+        </div>
+        <input type="range" id="sl-apgar" min="1" max="10" value="6" step="1" oninput="update()">
+        <div class="slider-minmax"><span>1</span><span>10</span></div>
+      </div>
+
+
+      <!-- Binary: anomalie -->
+      <div class="toggle-card" id="tc-anomalie">
+        <div class="toggle-label">Genetic or syndromic anomaly</div>
+        <div class="yesno">
+          <button id="btn-anomalie-0" class="active-no" onclick="setVal('anomalie',0)">No</button>
+          <button id="btn-anomalie-1" onclick="setVal('anomalie',1)">Yes</button>
+        </div>
+      </div>
+
+
+      <!-- Binary: chd -->
+      <div class="toggle-card" id="tc-chd">
+  	 <div class="toggle-text">
+   	 	<div class="toggle-label">Unstable neonatal physiology</div>
+   	 	<div class="toggle-legend">Included: (1) lesions with pulmonary blood  <br>
+			flow dependent on systemic circulation, <br>
+			including duct-dependent pulmonary <br>
+			circulation (such as pulmonary atresia,  <br>
+			tricuspid atresia, and hypoplastic right <br> 
+			heart variants) or expected major pulmonary <br> 
+			overcirculation (such as truncus arteriosus); and <br> 
+			(2) neonatal cardiac emergencies <br>
+			requiring immediate postnatal intervention, <br> 
+			such as transposition of the great <br> 
+			arteries or obstructed total anomalous <br> 
+			pulmonary venous return.</div>
+ 	 </div>
+        <div class="yesno">
+          <button id="btn-chd-0" class="active-no" onclick="setVal('chd',0)">No</button>
+          <button id="btn-chd-1" onclick="setVal('chd',1)">Yes</button>
+        </div>
+      </div>
+
+
+      <!-- Binary: prostine -->
+      <div class="toggle-card" id="tc-prostine">
+        <div class="toggle-label">Prostaglandin (E1)</div>
+        <div class="yesno">
+          <button id="btn-prostine-0" class="active-no" onclick="setVal('prostine',0)">No</button>
+          <button id="btn-prostine-1" onclick="setVal('prostine',1)">Yes</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Note méthodologique -->
+    <div class="card" style="flex:1;font-family:'DM Sans',sans-serif;font-size:10.5px;color:var(--slate);line-height:1.7;background:#eef3fb;">
+    <strong><u>Methodological details :</u></strong>
+    <p>This score is estimated by a logistic regression model composed with five predictive clinical parameters.</p>
+    <p>The individual probability of death is estimated using the inverse logistic function applied to the individual linear predictor (LP):</p> 
+    <p>P(death) = 1 / (1 + exp(−LP)).</p>
+    <p>with LP is the weighted sum of the clinical parameters measured at the time of assessment:</p>
+    <p style="text-align: center;">  
+	LP = 4.351 &minus; 0.160&times;<b>Gestational age</b> &minus; 0.199&times;<b>APGAR score at 5 min</b>
+  + 1.388&times;<b>Genetic or syndromic anomaly</b> + 1.353&times;<b>Unstable neonatal physiology</b>
+  + 0.829&times;<b>Prostaglandin</b></p>
+    <p>The risk thresholds (low to moderate < 20%, high 20–50%, very high > 50%) are for descriptive purposes only and do not correspond to decision-making thresholds.</p>
+  </div>
+</div>
+
+
+
+  <!-- RIGHT: result -->
+  <div class="right-col">
+
+
+    <!-- Result card -->
+    <div class="result-card" id="result-card">
+      <div class="result-eyebrow">Predicted probability of death</div>
+
+
+      <!-- SVG Gauge -->
+      <svg id="gauge" viewBox="0 0 220 110">
+        <!-- background track -->
+        <path d="M 38 88 A 72 72 0 1 1 182 88"
+          fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/>
+        <!-- zone: faible -->
+        <path id="zone-low" fill="none" stroke="#bfdbfe" stroke-width="13"/>
+        <!-- zone: inter -->
+        <path id="zone-mid" fill="none" stroke="#fde68a" stroke-width="13"/>
+        <!-- zone: high -->
+        <path id="zone-high" fill="none" stroke="#fca5a5" stroke-width="13"/>
+        <!-- value arc -->
+        <path id="gauge-arc" fill="none" stroke-width="14" stroke-linecap="round"
+          style="transition: d .45s cubic-bezier(.4,0,.2,1), stroke .3s"/>
+        <!-- needle -->
+        <line id="needle" x1="110" y1="88" stroke="#1a2f4e" stroke-width="2.5" stroke-linecap="round"
+          style="transition: x2 .45s ease, y2 .45s ease"/>
+        <circle cx="110" cy="88" r="5" fill="#1a2f4e"/>
+        <!-- labels -->
+        <text x="22" y="106" font-size="9" fill="#8496b0" text-anchor="middle">0 %</text>
+        <text x="110" y="8"  font-size="9" fill="#8496b0" text-anchor="middle">50 %</text>
+        <text x="200" y="106" font-size="9" fill="#8496b0" text-anchor="middle">100 %</text>
+      </svg>
+
+      <div class="prob-display" id="prob-pct">—</div>
+      <div class="tier-badge" id="tier-badge">—</div>
+
+      <div class="lp-row">
+        <span>Score (LP)</span>
+        <span id="lp-val">—</span>
+      </div>
+
+      <div class="risk-zones">
+        <div class="risk-zone" id="zone-faible"  style="background:#dbeafe;color:#1e40af">
+          <div class="zone-name">Low to moderate</div><div class="zone-range">&lt; 20 %</div>
+        </div>
+        <div class="risk-zone" id="zone-inter"   style="background:#fef3c7;color:#92400e">
+          <div class="zone-name">High</div><div class="zone-range">20–50 %</div>
+        </div>
+        <div class="risk-zone" id="zone-eleve"   style="background:#fee2e2;color:#991b1b">
+          <div class="zone-name">Very high</div><div class="zone-range">&gt; 50 %</div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Decomposition card -->
+    <div class="card">
+      <div class="card-title">📊 Contribution parameters</div>
+
+      <div id="contribs"></div>
+
+      <div class="sigma-row">
+        <span>Σ LP</span>
+        <span id="sigma-val">—</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+<script>
+  const COEFS = { intercept: 4.351, terme: -0.160, apgar: -0.199, anomalie: 1.388, chd: 1.353, prostine: 0.829 };
+  const state  = { terme: 30, apgar: 6, anomalie: 0, chd: 0, prostine: 0 };
+
+  const R = 72, cx = 110, cy = 88;
+
+  function arcPath(from, to) {
+    const a1 = Math.PI + from * Math.PI;
+    const a2 = Math.PI + to   * Math.PI;
+    const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+    const x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+    return `M ${x1} ${y1} A ${R} ${R} 0 0 1 ${x2} ${y2}`;
+  }
+
+
+  // Draw static zones once
+  document.getElementById('zone-low').setAttribute('d',  arcPath(0,    0.20));
+  document.getElementById('zone-mid').setAttribute('d',  arcPath(0.20, 0.50));
+  document.getElementById('zone-high').setAttribute('d', arcPath(0.50, 1.00));
+
+  function setVal(key, v) {
+    state[key] = v;
+    // update toggle styles
+    ['anomalie','chd','prostine'].forEach(k => {
+      const tc = document.getElementById(`tc-${k}`);
+      const b0 = document.getElementById(`btn-${k}-0`);
+      const b1 = document.getElementById(`btn-${k}-1`);
+      if (state[k] === 1) {
+        tc.classList.add('active');
+        b0.className = ''; b1.className = 'active-yes';
+      } else {
+        tc.classList.remove('active');
+        b0.className = 'active-no'; b1.className = '';
+      }
+    });
+    update();
+  }
+
+  function update() {
+    state.terme = +document.getElementById('sl-terme').value;
+    state.apgar = +document.getElementById('sl-apgar').value;
+
+    document.getElementById('val-terme').textContent = state.terme + ' weeks';
+    document.getElementById('val-apgar').textContent = state.apgar;
+
+    const lp = COEFS.intercept
+      + COEFS.terme    * state.terme
+      + COEFS.apgar    * state.apgar
+      + COEFS.anomalie * state.anomalie
+      + COEFS.chd      * state.chd
+      + COEFS.prostine * state.prostine;
+
+    const prob = 1 / (1 + Math.exp(-lp));
+    const clamp = Math.min(Math.max(prob, 0), 1);
+
+    // gauge arc
+    const arc = document.getElementById('gauge-arc');
+    const sx = cx + R * Math.cos(Math.PI), sy = cy + R * Math.sin(Math.PI);
+    const ex = cx + R * Math.cos(Math.PI + clamp * Math.PI);
+    const ey = cy + R * Math.sin(Math.PI + clamp * Math.PI);
+          arc.setAttribute('d', clamp > 0 ? `M ${sx} ${sy} A ${R} ${R} 0 0 1 ${ex} ${ey}` : '');
+         const tColor = prob < 0.20 ? '#2563a8' : prob < 0.50 ? '#d97706' : '#dc2626';
+         arc.setAttribute('stroke', tColor);
+
+
+    // needle
+    const angle = Math.PI + clamp * Math.PI;
+    document.getElementById('needle').setAttribute('x2', cx + R * Math.cos(angle));
+    document.getElementById('needle').setAttribute('y2', cy + R * Math.sin(angle));
+
+    // prob text
+    const probPct = document.getElementById('prob-pct');
+    probPct.textContent = (prob * 100).toFixed(2) + '%';
+
+    // tier
+    let tierColor, tierBg, tierLabel, tierSymbol;
+    if (prob < 0.20) {
+      tierColor = '#1e40af'; tierBg = '#dbeafe'; tierLabel = 'Low to moderate risk';        tierSymbol = '▼';
+    } else if (prob < 0.50) {
+      tierColor = '#92400e'; tierBg = '#fef3c7'; tierLabel = 'High risk'; tierSymbol = '◆';
+    } else {
+      tierColor = '#991b1b'; tierBg = '#fee2e2'; tierLabel = 'Very high risk';         tierSymbol = '▲';
+    }
+    probPct.style.color = tierColor;
+    const badge = document.getElementById('tier-badge');
+    badge.textContent = `${tierSymbol} ${tierLabel}`;
+    badge.style.background = tierBg;
+    badge.style.color = tierColor;
+
+    const rc = document.getElementById('result-card');
+    rc.style.borderColor = tierColor + '55';
+    rc.style.boxShadow   = `0 4px 20px ${tierColor}22`;
+
+    // active zone border
+    ['faible','inter','eleve'].forEach(z => {
+      document.getElementById(`zone-${z}`).style.border = '2px solid transparent';
+    });
+    if (prob < 0.20)       document.getElementById('zone-faible').style.border = '2px solid #1e40af';
+    else if (prob < 0.50)  document.getElementById('zone-inter').style.border  = '2px solid #92400e';
+    else                   document.getElementById('zone-eleve').style.border  = '2px solid #991b1b';
+
+    // LP
+    document.getElementById('lp-val').textContent = lp.toFixed(2);
+    document.getElementById('sigma-val').textContent = lp.toFixed(2);
+
+    // Contributions
+    const contribs = [
+      { label: 'Gestational age (weeks)',     val: COEFS.terme    * state.terme    },
+      { label: 'APGAR score at 5 min',        val: COEFS.apgar    * state.apgar    },
+      { label: 'Genetic or syndromic anomaly',val: COEFS.anomalie * state.anomalie },
+      { label: 'Unstable neonatal physiology',       val: COEFS.chd      * state.chd      },
+      { label: 'Prostaglandin E1',            val: COEFS.prostine * state.prostine },
+      { label: 'Constant',                   val: COEFS.intercept                 },
+    ];
+    const maxAbs = Math.max(...contribs.map(c => Math.abs(c.val)));
+    const html = contribs.map(c => {
+      const pct    = maxAbs > 0 ? Math.abs(c.val) / maxAbs * 100 : 0;
+      const isPos  = c.val >= 0;
+      const valStr = (isPos ? '+' : '') + c.val.toFixed(2);
+      const fillBg = isPos
+        ? 'linear-gradient(90deg,#fca5a5,#dc2626)'
+        : 'linear-gradient(90deg,#93c5fd,#1d4ed8)';
+      const valColor = isPos ? '#991b1b' : '#1e40af';
+      return `
+        <div class="contrib-row">
+          <div class="contrib-header">
+            <span class="contrib-name">${c.label}</span>
+            <span class="contrib-val" style="color:${valColor}">${valStr}</span>
+          </div>
+          <div class="contrib-track">
+            <div class="contrib-fill" style="width:${pct}%;background:${fillBg}"></div>
+          </div>
+        </div>`;
+    }).join('');
+    document.getElementById('contribs').innerHTML = html;
+  }
+
+  // Init
+  update();
+</script>
+</body>
+</html>
